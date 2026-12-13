@@ -17,6 +17,7 @@
                     
                     <a href="{% url 'shop:favorite_list' %}" class="btn btn-outline-light btn-sm me-2">Избранное ❤️</a>
                     <a href="{% url 'shop:cart_detail' %}" class="btn btn-outline-warning btn-sm me-2">Корзина 🛒</a>
+                    <a href="{% url 'shop:order_history' %}" class="btn btn-outline-light btn-sm me-2">Мои заказы 📋</a>
                     <a href="{% url 'accounts:profile' %}" class="btn btn-outline-light btn-sm me-2">Профиль</a>
                     
                     <form action="{% url 'logout' %}" method="post" class="d-inline m-0">

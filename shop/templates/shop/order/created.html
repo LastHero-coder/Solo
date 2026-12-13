@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Заказ оформлен - Solo Shop{% endblock %}
+{% block content %}
+<div class="text-center mt-5">
+    <h1 class="text-success">Спасибо за заказ! 🎉</h1>
+    <p class="fs-5 mt-3">Ваш заказ <strong>№{{ order.id }}</strong> успешно оформлен.</p>
+    <p>Мы отправили детали на ваш email: <strong>{{ order.email }}</strong></p>
+    <div class="mt-4">
+        <a href="{% url 'shop:product_list' %}" class="btn btn-primary btn-lg">Вернуться в магазин</a>
+        <a href="{% url 'shop:order_history' %}" class="btn btn-outline-secondary btn-lg ms-2">Мои заказы</a>
+    </div>
+</div>
+{% endblock %}
