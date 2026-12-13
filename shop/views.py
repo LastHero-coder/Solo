@@ -1,6 +1,8 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.core.paginator import Paginator
-from .models import Product, Category, Brand
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from .models import Product, Category, Brand, Favorite
 
 def product_list(request):
     products = Product.objects.filter(available=True)
@@ -23,16 +25,42 @@ def product_list(request):
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
+    # Получаем ID товаров, которые пользователь уже добавил в избранное
+    if request.user.is_authenticated:
+        favorite_product_ids = list(Favorite.objects.filter(user=request.user).values_list('product_id', flat=True))
+    else:
+        favorite_product_ids = []
+
     return render(request, 'shop/product/list.html', {
-        'page_obj': page_obj, # Передаем объект страницы вместо просто products
+        'page_obj': page_obj,
         'categories': categories,
         'brands': brands,
         'query': query,
         'selected_category': category_slug,
         'selected_brand': brand_id,
+        'favorite_product_ids': favorite_product_ids, # <-- Передаем в шаблон
     })
 
 # --- КАРТОЧКА ТОВАРА ---
 def product_detail(request, id, slug):
     product = get_object_or_404(Product, id=id, slug=slug, available=True)
     return render(request, 'shop/product/detail.html', {'product': product})
+
+# --- ИЗБРАННОЕ ---
+@login_required
+def toggle_favorite(request, product_id):
+    product = get_object_or_404(Product, id=product_id)
+    favorite, created = Favorite.objects.get_or_create(user=request.user, product=product)
+    
+    if not created:
+        favorite.delete()
+        messages.info(request, f'Товар "{product.name}" удален из избранного')
+    else:
+        messages.success(request, f'Товар "{product.name}" добавлен в избранное')
+        
+    return redirect(request.META.get('HTTP_REFERER', 'shop:product_list'))
+
+@login_required
+def favorite_list(request):
+    favorites = Favorite.objects.filter(user=request.user).select_related('product')
+    return render(request, 'shop/favorite_list.html', {'favorites': favorites})

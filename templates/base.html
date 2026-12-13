@@ -10,9 +10,14 @@
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
             <a class="navbar-brand" href="{% url 'shop:product_list' %}">Solo Shop</a>
+            
             <div class="d-flex text-white align-items-center">
                 {% if user.is_authenticated %}
-                    <span class="me-3">Привет, <strong>{{ user.username }}</strong>!</span>
+                    <span class="me-3 d-none d-md-inline">Привет, <strong>{{ user.username }}</strong>!</span>
+                    
+                    <!-- НОВАЯ КНОПКА ИЗБРАННОГО -->
+                    <a href="{% url 'shop:favorite_list' %}" class="btn btn-outline-light btn-sm me-2">Избранное ❤️</a>
+                    
                     <a href="{% url 'accounts:profile' %}" class="btn btn-outline-light btn-sm me-2">Профиль</a>
                     <form action="{% url 'logout' %}" method="post" class="d-inline">
                         {% csrf_token %}

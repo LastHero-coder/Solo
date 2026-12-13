@@ -61,7 +61,19 @@
                                 <h5 class="card-title">{{ product.name }}</h5>
                             </a>
                             <p class="card-text text-muted mb-2">{{ product.brand.name }}</p>
-                            <h5 class="text-primary">{{ product.price }} BYN</h5>
+                            
+                            <!-- Блок с ценой и сердечком -->
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="text-primary mb-0">{{ product.price }} BYN</h5>
+                                
+                                <form action="{% url 'shop:toggle_favorite' product.id %}" method="post" class="d-inline m-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-link p-0 text-danger" style="font-size: 1.5rem; text-decoration: none;">
+                                        {% if product.id in favorite_product_ids %}❤️{% else %}🤍{% endif %}
+                                    </button>
+                                </form>
+                            </div>
+
                         </div>
                     </div>
                 </div>
