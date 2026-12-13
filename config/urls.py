@@ -5,7 +5,9 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('shop.urls')), # Подключаем URL-адреса нашего магазина
+    path('', include('shop.urls')),
+    path('accounts/', include('django.contrib.auth.urls')), # <--- ДОБАВЬ ЭТУ СТРОКУ
+    path('accounts/', include('accounts.urls')), # <--- И ЭТУ СТРОКУ (для регистрации)
 ]
 
 if settings.DEBUG:

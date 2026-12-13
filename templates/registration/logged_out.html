@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block title %}Выход - Solo Shop{% endblock %}
+
+{% block content %}
+<div class="text-center mt-5">
+    <h2>Вы успешно вышли из системы.</h2>
+    <p>Ждем вас снова!</p>
+    <a href="{% url 'shop:product_list' %}" class="btn btn-primary mt-3">Вернуться в магазин</a>
+</div>
+{% endblock %}
