@@ -3,6 +3,7 @@ from django.core.paginator import Paginator
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from .models import Product, Category, Brand, Favorite
+from .cart import Cart  # <-- Импорт корзины
 
 def product_list(request):
     products = Product.objects.filter(available=True)
@@ -38,7 +39,7 @@ def product_list(request):
         'query': query,
         'selected_category': category_slug,
         'selected_brand': brand_id,
-        'favorite_product_ids': favorite_product_ids, # <-- Передаем в шаблон
+        'favorite_product_ids': favorite_product_ids,
     })
 
 # --- КАРТОЧКА ТОВАРА ---
@@ -64,3 +65,23 @@ def toggle_favorite(request, product_id):
 def favorite_list(request):
     favorites = Favorite.objects.filter(user=request.user).select_related('product')
     return render(request, 'shop/favorite_list.html', {'favorites': favorites})
+
+# --- КОРЗИНА ---
+def cart_detail(request):
+    cart = Cart(request)
+    return render(request, 'shop/cart_detail.html', {'cart': cart})
+
+def cart_add(request, product_id):
+    cart = Cart(request)
+    product = get_object_or_404(Product, id=product_id)
+    quantity = int(request.POST.get('quantity', 1))
+    cart.add(product=product, quantity=quantity)
+    messages.success(request, f'Товар "{product.name}" добавлен в корзину!')
+    return redirect('shop:cart_detail')
+
+def cart_remove(request, product_id):
+    cart = Cart(request)
+    product = get_object_or_404(Product, id=product_id)
+    cart.remove(product)
+    messages.info(request, f'Товар "{product.name}" удален из корзины.')
+    return redirect('shop:cart_detail')

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Корзина - Solo Shop{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Ваша корзина 🛒</h2>
+
+{% if cart|length > 0 %}
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Товар</th>
+                    <th>Количество</th>
+                    <th>Цена</th>
+                    <th>Стоимость</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'shop:product_detail' item.product.id item.product.slug %}" class="text-decoration-none fw-bold">
+                                {{ item.product.name }}
+                            </a>
+                        </td>
+                        <td>{{ item.quantity }} шт.</td>
+                        <td>{{ item.price }} BYN</td>
+                        <td class="fw-bold">{{ item.total_price }} BYN</td>
+                        <td>
+                            <a href="{% url 'shop:cart_remove' item.product.id %}" class="btn btn-sm btn-outline-danger">Удалить</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="d-flex justify-content-between align-items-center mt-4">
+        <h4>Итого: <span class="text-primary">{{ cart.get_total_price }} BYN</span></h4>
+        <!-- Кнопка оформления заказа появится на следующем этапе -->
+        <button class="btn btn-success btn-lg" disabled>Перейти к оформлению (Скоро)</button>
+    </div>
+{% else %}
+    <div class="alert alert-info py-4">
+        <h4 class="alert-heading">Ваша корзина пуста 😢</h4>
+        <p>Самое время добавить в нее что-нибудь из нашего каталога!</p>
+        <hr>
+        <a href="{% url 'shop:product_list' %}" class="btn btn-primary mt-2">Перейти в каталог</a>
+    </div>
+{% endif %}
+{% endblock %}

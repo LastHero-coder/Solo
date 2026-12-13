@@ -19,7 +19,12 @@
         <h3 class="text-primary mb-4">{{ product.price }} BYN</h3>
         <p>{{ product.description|default:"Описание пока отсутствует." }}</p>
         
-        <button class="btn btn-success btn-lg mt-3">Добавить в корзину (скоро)</button>
+        <!-- НОВАЯ КНОПКА ДОБАВЛЕНИЯ В КОРЗИНУ -->
+        <form action="{% url 'shop:cart_add' product.id %}" method="post" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-lg mt-3">Добавить в корзину</button>
+        </form>
+        
         <a href="{% url 'shop:product_list' %}" class="btn btn-outline-secondary btn-lg mt-3">Назад в каталог</a>
     </div>
 </div>

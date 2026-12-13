@@ -15,15 +15,16 @@
                 {% if user.is_authenticated %}
                     <span class="me-3 d-none d-md-inline">Привет, <strong>{{ user.username }}</strong>!</span>
                     
-                    <!-- НОВАЯ КНОПКА ИЗБРАННОГО -->
                     <a href="{% url 'shop:favorite_list' %}" class="btn btn-outline-light btn-sm me-2">Избранное ❤️</a>
-                    
+                    <a href="{% url 'shop:cart_detail' %}" class="btn btn-outline-warning btn-sm me-2">Корзина 🛒</a>
                     <a href="{% url 'accounts:profile' %}" class="btn btn-outline-light btn-sm me-2">Профиль</a>
-                    <form action="{% url 'logout' %}" method="post" class="d-inline">
+                    
+                    <form action="{% url 'logout' %}" method="post" class="d-inline m-0">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-danger btn-sm">Выйти</button>
                     </form>
                 {% else %}
+                    <a href="{% url 'shop:cart_detail' %}" class="btn btn-outline-warning btn-sm me-2">Корзина 🛒</a>
                     <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm me-2">Войти</a>
                     <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Регистрация</a>
                 {% endif %}
