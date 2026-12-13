@@ -46,7 +46,7 @@
         <div class="row row-cols-1 row-cols-md-3 g-4">
             {% for product in page_obj %}
                 <div class="col">
-                    <div class="card h-100 shadow-sm">
+                    <div class="card card-product h-100 shadow-sm">
                         <a href="{% url 'shop:product_detail' product.id product.slug %}">
                             {% if product.image %}
                                 <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
