@@ -17,15 +17,43 @@
 
     <!-- Основной контент -->
     <div class="container mt-4">
+        
+        <!-- Форма поиска -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <form method="get" action="." class="d-flex">
+                    <input type="text" name="q" class="form-control me-2" placeholder="Поиск музыкальных инструментов..." value="{{ query|default:'' }}">
+                    <button type="submit" class="btn btn-primary">Найти</button>
+                    {% if query or selected_category or selected_brand %}
+                        <a href="{% url 'shop:product_list' %}" class="btn btn-outline-secondary ms-2">Сбросить</a>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+
         <div class="row">
-            <!-- Боковая панель с категориями (пока просто выведем список) -->
+            <!-- Боковая панель с фильтрами -->
             <div class="col-md-3">
+                <!-- Фильтр по категориям -->
                 <h4>Категории</h4>
                 <ul class="list-group mb-4">
+                    <li class="list-group-item {% if not selected_category %}active{% endif %}">
+                        <a href="{% url 'shop:product_list' %}" class="text-decoration-none {% if not selected_category %}text-white{% endif %}">Все категории</a>
+                    </li>
                     {% for category in categories %}
-                        <li class="list-group-item">{{ category.name }}</li>
-                    {% empty %}
-                        <li class="list-group-item">Нет категорий</li>
+                        <li class="list-group-item {% if selected_category == category.slug %}active{% endif %}">
+                            <a href="?category={{ category.slug }}" class="text-decoration-none {% if selected_category == category.slug %}text-white{% endif %}">{{ category.name }}</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <!-- Фильтр по брендам -->
+                <h4>Бренды</h4>
+                <ul class="list-group mb-4">
+                    {% for brand in brands %}
+                        <li class="list-group-item {% if selected_brand == brand.id|stringformat:'s' %}active{% endif %}">
+                            <a href="?brand={{ brand.id }}" class="text-decoration-none {% if selected_brand == brand.id|stringformat:'s' %}text-white{% endif %}">{{ brand.name }}</a>
+                        </li>
                     {% endfor %}
                 </ul>
             </div>
@@ -34,30 +62,60 @@
             <div class="col-md-9">
                 <h2>Все товары</h2>
                 <div class="row row-cols-1 row-cols-md-3 g-4">
-                    {% for product in products %}
+                    <!-- Обрати внимание: теперь мы перебираем page_obj, а не products -->
+                    {% for product in page_obj %}
                         <div class="col">
-                            <div class="card h-100">
-                                <!-- Проверяем, есть ли картинка у товара -->
-                                {% if product.image %}
-                                    <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
-                                {% else %}
-                                    <div class="bg-secondary text-white d-flex justify-content-center align-items-center" style="height: 200px;">
-                                        Нет фото
-                                    </div>
-                                {% endif %}
+                            <div class="card h-100 shadow-sm">
+                                <!-- Клик по картинке ведет на страницу товара -->
+                                <a href="{% url 'shop:product_detail' product.id product.slug %}">
+                                    {% if product.image %}
+                                        <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="bg-secondary text-white d-flex justify-content-center align-items-center" style="height: 200px;">
+                                            Нет фото
+                                        </div>
+                                    {% endif %}
+                                </a>
                                 <div class="card-body">
-                                    <h5 class="card-title">{{ product.name }}</h5>
-                                    <p class="card-text text-muted">{{ product.brand.name }}</p>
+                                    <!-- Клик по названию тоже ведет на страницу товара -->
+                                    <a href="{% url 'shop:product_detail' product.id product.slug %}" class="text-decoration-none text-dark">
+                                        <h5 class="card-title">{{ product.name }}</h5>
+                                    </a>
+                                    <p class="card-text text-muted mb-2">{{ product.brand.name }}</p>
                                     <h5 class="text-primary">{{ product.price }} BYN</h5>
                                 </div>
                             </div>
                         </div>
                     {% empty %}
                         <div class="col-12">
-                            <p>Товаров пока нет. Добавьте их через админку!</p>
+                            <p class="fs-5 text-muted">По вашему запросу ничего не найдено. Попробуйте изменить фильтры или добавить товары через админку!</p>
                         </div>
                     {% endfor %}
                 </div>
+
+                <!-- Пагинация (переключение страниц) -->
+                {% if page_obj.paginator.num_pages > 1 %}
+                <nav aria-label="Page navigation" class="mt-5">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_brand %}&brand={{ selected_brand }}{% endif %}">Назад</a>
+                            </li>
+                        {% endif %}
+
+                        <li class="page-item disabled">
+                            <span class="page-link">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+                        </li>
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_brand %}&brand={{ selected_brand }}{% endif %}">Вперед</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+                
             </div>
         </div>
     </div>
