@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Магазин Solo</title>
+    <!-- Подключаем Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">Solo Shop</a>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Боковая панель с категориями (пока просто выведем список) -->
+            <div class="col-md-3">
+                <h4>Категории</h4>
+                <ul class="list-group mb-4">
+                    {% for category in categories %}
+                        <li class="list-group-item">{{ category.name }}</li>
+                    {% empty %}
+                        <li class="list-group-item">Нет категорий</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Сетка товаров -->
+            <div class="col-md-9">
+                <h2>Все товары</h2>
+                <div class="row row-cols-1 row-cols-md-3 g-4">
+                    {% for product in products %}
+                        <div class="col">
+                            <div class="card h-100">
+                                <!-- Проверяем, есть ли картинка у товара -->
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                                {% else %}
+                                    <div class="bg-secondary text-white d-flex justify-content-center align-items-center" style="height: 200px;">
+                                        Нет фото
+                                    </div>
+                                {% endif %}
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ product.name }}</h5>
+                                    <p class="card-text text-muted">{{ product.brand.name }}</p>
+                                    <h5 class="text-primary">{{ product.price }} BYN</h5>
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="col-12">
+                            <p>Товаров пока нет. Добавьте их через админку!</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
